@@ -1,0 +1,25 @@
+FROM apache/airflow:2.7.0-python3.9
+
+# 1. Install system dependencies (required if libraries need compilation)
+# We do this as root
+USER root
+RUN apt-get update && \
+    apt-get install -y gcc python3-dev && \
+    rm -rf /var/lib/apt/lists/*
+
+# 2. Install Python dependencies
+# CRITICAL: We MUST switch to the 'airflow' user before running pip.
+# Airflow's entrypoint script will block execution if you try to pip as root.
+USER airflow
+RUN pip install --no-cache-dir \
+    xgboost \
+    scikit-learn \
+    pandas \
+    numpy \
+    imbalanced-learn \
+    mlflow \
+    sqlalchemy \
+    psycopg2-binary
+
+# 3. Ensure the dags folder exists with correct permissions
+RUN mkdir -p /opt/airflow/dags
